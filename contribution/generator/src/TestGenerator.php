@@ -46,7 +46,10 @@ class TestGenerator
         foreach ($canonicalData->testCases as $case) {
             // Generate a method for each test case
             $description = \ucfirst($case->description);
-            $methodName = ucfirst(str_replace('-', ' ', $description));
+            // Collapse any run of non-identifier characters (spaces, commas,
+            // hyphens, etc.) to a single space so the resulting method name is
+            // a valid PHP identifier.
+            $methodName = preg_replace('/[^A-Za-z0-9]+/', ' ', $description);
             $methodName = 'test' . str_replace(' ', '', ucwords($methodName));
 
             // $exceptionClassName = new Node\Name\FullyQualified('Exception');
@@ -55,7 +58,7 @@ class TestGenerator
                 ->setReturnType('void')
                 ->setDocComment("/** uuid: {$case->uuid} */")
                 ->addAttribute(new Node\Attribute(
-                    new Node\Name(\PHPUnit\Framework\Attributes\TestDox::class),
+                    new Node\Name\FullyQualified(\PHPUnit\Framework\Attributes\TestDox::class),
                     [new Node\Arg(new Node\Scalar\String_($description))],
                 ))
                 ->addStmt(

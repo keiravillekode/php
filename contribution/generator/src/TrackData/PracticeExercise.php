@@ -59,14 +59,29 @@ class PracticeExercise implements Exercise
     private function hydrateTestCasesFrom(array $rawData): array
     {
         // TODO: Validate
-        return array_map(fn ($case) => new TestCase(
-            $case->uuid ?? null,
-            $case->description ?? null,
-            $case->property ?? null,
-            $case->input ?? null,
-            $case->expected ?? null,
-            $case->comments ?? [],
-        ), $rawData);
+        $testCases = [];
+        foreach ($rawData as $case) {
+            // Grouped canonical data nests leaf cases under a "cases" key
+            // instead of carrying a uuid/property itself. Flatten recursively.
+            if (isset($case->cases) && \is_array($case->cases)) {
+                $testCases = \array_merge(
+                    $testCases,
+                    $this->hydrateTestCasesFrom($case->cases),
+                );
+                continue;
+            }
+
+            $testCases[] = new TestCase(
+                $case->uuid ?? null,
+                $case->description ?? null,
+                $case->property ?? null,
+                $case->input ?? null,
+                $case->expected ?? null,
+                $case->comments ?? [],
+            );
+        }
+
+        return $testCases;
     }
 
     private function ensureConfigletCanBeUsed(): void

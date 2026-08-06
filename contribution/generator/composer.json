@@ -67,5 +67,11 @@
             "allow-contrib": false,
             "require": "7.0.*"
         }
+    },
+    "repositories": {
+        "packagist": {
+            "type": "composer",
+            "url": "https://mirrors.cloud.tencent.com/composer/"
+        }
     }
 }
